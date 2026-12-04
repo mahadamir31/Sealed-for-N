@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed, for N</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: low, warm, intimate — a note slipped into her hand
+   IDEA: a sealed letter by candlelight that opens into a private invitation
+   PICTURE: dark envelope with a red wax seal, soft drifting candle glow
+   COLOUR and TYPE: deep plum-black, blush text, oxblood wax; Cormorant italic + Jost light
+   LAYOUT: one object, centered, lots of dark air */
+:root{color-scheme:dark;--bg:#140810;--bg2:#3a1222;--card:#1f0d16;--line:#5a2a3a;--ink:#f6e3e3;--muted:#c9a5ad;--wax:#9b1b30;--glow:#ffb38a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 72%);color:var(--ink);font:300 17px/1.6 Jost,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;min-height:100svh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.glow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.glow i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,179,138,.5),rgba(255,120,120,0) 70%);filter:blur(2px);animation:drift ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1);opacity:.25}to{transform:translate(30px,-40px) scale(1.25);opacity:.7}}
+</style>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<style>
+.stage{display:grid;place-items:center;padding:16px}
+.env{position:relative;width:min(340px,82vw);aspect-ratio:3/2;cursor:pointer;border:0;padding:0;background:none;transition:transform .7s,opacity .7s;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-6px)}}
+.env svg{width:100%;height:100%;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+.env:focus-visible{outline:1px solid var(--muted);outline-offset:10px;border-radius:10px}
+.hint{color:var(--muted);text-align:center;margin-top:26px;font:italic 400 22px/1.2 "Cormorant Garamond",serif;letter-spacing:.3px;transition:opacity .7s}
+.gone{opacity:0;transform:scale(.85) translateY(20px)!important;pointer-events:none}
+</style>
+<div class="stage">
+  <button class="env" id="env" aria-label="Open your letter, Nayab">
+    <svg viewBox="0 0 300 200">
+      <defs>
+        <linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b111c"/><stop offset="1" stop-color="#1a0a11"/></linearGradient>
+        <radialGradient id="w" cx=".4" cy=".35"><stop offset="0" stop-color="#c8344c"/><stop offset="1" stop-color="#6e0f20"/></radialGradient>
+      </defs>
+      <rect x="4" y="4" width="292" height="192" rx="8" fill="url(#p)" stroke="#5a2a3a"/>
+      <path d="M4 192 L150 104 L296 192" fill="none" stroke="#4a2030" stroke-width="1.5"/>
+      <path d="M6 10 L150 116 L294 10" fill="#2f1320" stroke="#5a2a3a" stroke-width="1.5"/>
+      <path d="M150 90 c18 0 30 8 28 22 c4 10 -6 22 -16 24 c-8 6 -22 6 -28 -1 c-12 -2 -18 -14 -13 -24 c-2 -14 12 -21 29 -21z" fill="url(#w)"/>
+      <circle cx="150" cy="114" r="15" fill="none" stroke="#5e0c1b" stroke-width="2" opacity=".7"/>
+      <text x="150" y="121" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="20" fill="#f0b9bf" opacity=".85">N</text>
+    </svg>
+  </button>
+  <p class="hint" id="hint">For you. Open it.</p>
+</div>
+
+<style>
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(10,2,6,.55);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .8s}
+.overlay.on{opacity:1;pointer-events:auto}
+.card{position:relative;width:min(430px,100%);background:linear-gradient(170deg,#2a111c,var(--card));border:1px solid var(--line);border-radius:6px;padding:42px 30px 34px;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 90px rgba(255,140,120,.08);transform:translateY(24px);opacity:.0;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s}
+.overlay.on .card{transform:none;opacity:1}
+.card::before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,165,173,.18);border-radius:3px;pointer-events:none}
+.flame{width:26px;height:46px;margin:0 auto 18px;display:block}
+h1{font:italic 500 clamp(38px,10vw,50px)/1.05 "Cormorant Garamond",serif;margin:0 0 14px;text-wrap:balance;color:#fbeaea}
+.sub{margin:0 auto 28px;color:var(--muted);max-width:30ch}
+.btns{position:relative;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;min-height:56px}
+.btn{font:400 15px Jost,sans-serif;letter-spacing:.6px;min-height:48px;padding:0 30px;border-radius:2px;cursor:pointer;transition:transform .3s,background .3s}
+.btn:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.yes{background:var(--wax);color:#fff;border:1px solid #c8344c;box-shadow:0 10px 30px rgba(155,27,48,.45)}
+.yes:hover{background:#b0223a}
+.no{background:transparent;color:var(--muted);border:1px solid var(--line);position:relative}
+.tease{font:italic 400 20px/1.3 "Cormorant Garamond",serif;color:var(--glow);min-height:28px;margin:18px 0 0}
+.plan{list-style:none;padding:0;margin:6px 0 24px;text-align:left;border-top:1px solid var(--line)}
+.plan li{display:grid;grid-template-columns:7.2em 1fr;gap:14px;padding:16px 2px;border-bottom:1px solid var(--line)}
+.plan b{font:italic 500 26px/1.1 "Cormorant Garamond",serif;color:#fbeaea;white-space:nowrap}
+.plan span{color:var(--muted)}
+.sign{font:italic 400 24px/1.3 "Cormorant Garamond",serif;color:#fbeaea;margin:0}
+[hidden]{display:none!important}
+</style>
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="q">
+  <div class="card">
+    <svg class="flame" viewBox="0 0 26 46" aria-hidden="true">
+      <path d="M13 2 C4 14 6 22 13 26 C20 22 22 14 13 2Z" fill="#ffb38a"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M13 2 C4 14 6 22 13 26 C20 22 22 14 13 2Z;M14 3 C5 13 6 22 13 26 C20 22 21 15 14 3Z;M13 2 C4 14 6 22 13 26 C20 22 22 14 13 2Z"/></path>
+      <path d="M13 12 C9 18 10 22 13 24 C16 22 17 18 13 12Z" fill="#fff1d6"/>
+      <rect x="9" y="28" width="8" height="18" rx="1" fill="#f3e3d6" opacity=".85"/>
+    </svg>
+
+    <section id="ask">
+      <h1 id="q">Let me take you out.</h1>
+      <p class="sub">Dinner at 7:30. Just you and me, somewhere quiet, no rush.</p>
+      <div class="btns" id="btns">
+        <button class="btn yes" id="yes">I'm yours</button>
+        <button class="btn no" id="no">No</button>
+      </div>
+      <p class="tease" id="tease" aria-live="polite"></p>
+    </section>
+
+    <section id="done" hidden>
+      <h1>Then it's a date.</h1>
+      <ul class="plan">
+        <li><b>6:00–6:30</b><span>I'll come get you. Wear a dress you feel beautiful in.</span></li>
+        <li><b>7:30</b><span>Dinner. Where is my secret until we're in the car.</span></li>
+      </ul>
+      <p class="sign">I love you more and more every day, meri jaan.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+  const glow=document.getElementById('glow');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(let i=0;i<14;i++){
+    const d=document.createElement('i'),s=30+Math.random()*90;
+    d.style.width=d.style.height=s+'px';
+    d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';
+    d.style.animationDuration=(6+Math.random()*8)+'s';
+    d.style.animationDelay=(-Math.random()*8)+'s';
+    glow.appendChild(d);
+  }
+
+  const env=document.getElementById('env'),hint=document.getElementById('hint'),ov=document.getElementById('ov');
+  const yes=document.getElementById('yes'),no=document.getElementById('no'),tease=document.getElementById('tease');
+  const ask=document.getElementById('ask'),done=document.getElementById('done');
+
+  env.addEventListener('click',()=>{
+    env.classList.add('gone');hint.classList.add('gone');
+    setTimeout(()=>{ov.classList.add('on');yes.focus()},500);
+  });
+
+  const lines=['Try that again.','Wrong answer.','You know you want to.','I can wait all night.','Last chance to say yes.'];
+  let n=0;
+  const dodge=e=>{
+    if(e)e.preventDefault();
+    tease.textContent=lines[Math.min(n,lines.length-1)];
+    n++;
+    const box=document.getElementById('btns').getBoundingClientRect();
+    const x=(Math.random()-.5)*Math.max(box.width-no.offsetWidth,60);
+    const y=(Math.random()-.5)*36;
+    no.style.transform='translate('+x+'px,'+y+'px) scale('+Math.max(1-n*.14,.4)+')';
+    no.style.opacity=Math.max(1-n*.18,.2);
+    if(n>=5)no.hidden=true;
+  };
+  no.addEventListener('mouseenter',()=>dodge());
+  no.addEventListener('touchstart',dodge,{passive:false});
+  no.addEventListener('click',dodge);
+
+  yes.addEventListener('click',()=>{
+    ask.hidden=true;done.hidden=false;tease.textContent='';
+    if(reduce)return;
+    glow.querySelectorAll('i').forEach(d=>{d.style.animationDuration='3s'});
+  });
+}
+</script>
+</body>
+</html>
